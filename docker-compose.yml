@@ -1,0 +1,30 @@
+# Деплой в два шага:
+#   1) cp .env.deploy.example .env   и впишите значения
+#   2) docker compose up -d --build
+#
+# Caddy сам получит HTTPS-сертификат, если SITE_ADDRESS — реальный домен,
+# указывающий на этот сервер, а порты 80 и 443 открыты.
+
+services:
+  scanner:
+    build:
+      context: .
+      args:
+        # Токен встраивается в клиентский JS на этапе сборки. Пусто — уведомления выключены.
+        NEXT_PUBLIC_TELEGRAM_BOT_TOKEN: ${NEXT_PUBLIC_TELEGRAM_BOT_TOKEN:-}
+        NEXT_PUBLIC_TELEGRAM_CHAT_ID: ${NEXT_PUBLIC_TELEGRAM_CHAT_ID:-}
+    image: btc-puzzle-scanner
+    container_name: btc-puzzle-scanner
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data      # сертификаты — переживают пересборку
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

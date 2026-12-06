@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.git
+.gitignore
+.env
+.env.*
+.claude
+DESIGN.md
+PRODUCT.md
+README.md
+SETUP.md
+*.log
+.DS_Store
+Dockerfile
+docker-compose.yml
