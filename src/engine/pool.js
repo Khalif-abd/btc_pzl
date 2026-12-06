@@ -52,6 +52,9 @@ export class ScanPool {
     this._completed = 0n;
     this._blockBase = {};
     this._startedAt = Date.now();
+    this._lastSampleT = this._startedAt; // для мгновенной скорости
+    this._lastSampleTotal = 0n;
+    this._emaSpeed = 0;
     for (const w of this.workers) this._assign(w);
   }
 
@@ -107,9 +110,21 @@ export class ScanPool {
     let inBlock = 0n;
     for (const k in this._blockBase) inBlock += BigInt(this._blockBase[k]);
     this.total = this._completed + inBlock;
-    const secs = (Date.now() - this._startedAt) / 1000;
-    const speed = secs > 0 ? Number(this.total) / secs : 0;
-    this.onProgress({ total: this.total, speed, elapsed: secs });
+
+    const now = Date.now();
+    const elapsed = (now - this._startedAt) / 1000;
+
+    // Мгновенная скорость по окну ~0.5 с, сглаженная EMA, — сразу отражает
+    // текущую выработку и реагирует на изменение числа потоков.
+    const dt = (now - this._lastSampleT) / 1000;
+    if (dt >= 0.5) {
+      const inst = Number(this.total - this._lastSampleTotal) / dt;
+      this._emaSpeed = this._emaSpeed ? this._emaSpeed * 0.6 + inst * 0.4 : inst;
+      this._lastSampleT = now;
+      this._lastSampleTotal = this.total;
+    }
+    const speed = this._emaSpeed || (elapsed > 0 ? Number(this.total) / elapsed : 0);
+    this.onProgress({ total: this.total, speed, elapsed });
   }
 
   _onMessage(w, msg) {
