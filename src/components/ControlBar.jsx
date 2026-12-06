@@ -59,6 +59,9 @@ export default function ControlBar({ status, stats, error, rangeSize, workers, t
       <div className="control-top">
         <h2 id="control-h" className="panel-title">Перебор</h2>
         <div className="control-actions">
+          {/* Регулятор числа потоков временно скрыт: прироста выше ~2 потоков нет
+              (перебор упирается в память, не в число ядер), поэтому по умолчанию
+              1 поток. Чтобы вернуть — раскомментировать и убрать дефолт workers:1.
           <label className="threads-field">
             <span className="threads-label">Потоки</span>
             <select
@@ -77,6 +80,7 @@ export default function ControlBar({ status, stats, error, rangeSize, workers, t
               ))}
             </select>
           </label>
+          */}
           {running ? (
             <button type="button" className="btn btn-danger" data-testid="stop" onClick={onStop}>
               <IconStop size={14} /> Стоп

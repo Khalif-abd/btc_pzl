@@ -21,7 +21,8 @@ export const DEFAULT_CONFIG = {
   order: 'random',     // random | sequential
   workMode: 'offline', // offline (список/пазл) | online (баланс)
   balanceApi: 'disabled', // disabled | blockchain | blockstream — проверка баланса в просмотре
-  workers: 2,          // число потоков по умолчанию; 'auto' = ядра − 1
+  workers: 1,          // число потоков по умолчанию; 'auto' = ядра − 1. Прироста выше ~2 нет (память), поэтому 1
+
   addresses: '',       // свой список, если puzzle=null
 };
 
